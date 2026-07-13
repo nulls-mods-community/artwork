@@ -3,9 +3,11 @@ buildscript {
     repositories {
         google()
         mavenCentral()
+        maven { url = 'https://jitpack.io' }
     }
     dependencies {
         classpath(libs.android.core)
+        classpath(libs.jarjar)
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files
@@ -17,6 +19,8 @@ plugins {
     id 'github-publish'
 }
 
+apply plugin: 'org.anarres.jarjar'
+
 repositories {
     google()
     // Use Maven Central for resolving dependencies.
@@ -24,7 +28,13 @@ repositories {
 }
 
 dependencies {
-    include project(path: ':core')
+    include jarjar.repackage("artwork") {
+        from project(path: ':core')
+
+        // NOTE: We should relocate the dependencies so they will not mess with Android SDK or upstream project deps
+        classRename("org.json.**", "nullsteam.deps.json.@1")
+        classRename("lzma.**", "nullsteam.deps.lzma.@1")
+    }
 }
 
 group = 'nullsteam.mods.artwork'
@@ -32,6 +42,12 @@ group = 'nullsteam.mods.artwork'
 androidFusedLibrary {
     namespace = project.group
     minSdk = 18
+}
+
+// NOTE: This one is important so core jar will be ready before JarJar handles it
+def taskClass = Class.forName("org.anarres.gradle.plugin.jarjar.JarjarTask")
+tasks.withType(taskClass).configureEach {
+    dependsOn(":core:jar")
 }
 
 publishing {
