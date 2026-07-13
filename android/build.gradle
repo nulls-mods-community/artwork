@@ -19,6 +19,8 @@ plugins {
     id 'github-publish'
 }
 
+// NOTE: We use apply instead of plugins section because this plugin has unexpected maven artifact ID
+// So it cannot be resolved by default plugins management :(
 apply plugin: 'org.anarres.jarjar'
 
 repositories {
